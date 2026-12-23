@@ -12,3 +12,10 @@ npm test         # 計算ロジックのテスト
 npm run check    # 型チェック
 npm run build    # dist/ に出力
 ```
+
+## デプロイ
+
+Cloudflare Workers の静的アセットとして配信する。設定は `cloudflare.config.ts` にある。
+
+- GitHub 連携（Workers Builds）：ビルドコマンド `npm run build`、デプロイコマンド `npx cf deploy ./dist`
+- 手元から：`npx cf auth login` でログインし、`npm run deploy`

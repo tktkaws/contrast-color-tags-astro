@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy": "astro build && cf deploy ./dist",
     "astro": "astro",
     "check": "astro check",
     "test": "node --test tests/contrast.test.ts"
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.12",
+    "cf": "^1.3.0",
     "typescript": "^5.9.3"
   }
 }
