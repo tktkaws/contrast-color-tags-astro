@@ -1,4 +1,4 @@
-import { AA_NORMAL_TEXT, contrastRatio } from '../lib/contrast';
+import { AA_NORMAL_TEXT, contrastRatio, formatRatio } from '../lib/contrast';
 
 export function byId<T extends HTMLElement>(id: string) {
   const element = document.getElementById(id);
@@ -61,6 +61,6 @@ export function showRatio(key: string, color: string, background: string, adopte
   tag.style.setProperty('--tag-bg', background);
   tag.style.setProperty('--tag-fg', color);
   card.querySelector<HTMLElement>('[data-swatch]')!.style.backgroundColor = color;
-  card.querySelector('[data-ratio]')!.textContent = ratio.toFixed(2);
+  card.querySelector('[data-ratio]')!.textContent = formatRatio(ratio);
   card.querySelector('[data-verdict]')!.textContent = ratio >= AA_NORMAL_TEXT ? '適合' : '不適合';
 }

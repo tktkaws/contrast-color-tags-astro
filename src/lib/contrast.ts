@@ -19,6 +19,11 @@ export function contrastRatio(colorA: string, colorB: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+/** 表示用。4.497 が「4.50」と見えて判定と食い違わないよう、四捨五入せず切り捨てる */
+export function formatRatio(ratio: number) {
+  return (Math.floor(ratio * 100) / 100).toFixed(2);
+}
+
 /** 白と黒のうち、背景色との比が高い方 */
 export function blackOrWhite(background: string) {
   return contrastRatio('#ffffff', background) > contrastRatio('#000000', background)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AA_NORMAL_TEXT, blackOrWhite, contrastRatio, pickTextColor } from '../src/lib/contrast.ts';
+import { AA_NORMAL_TEXT, blackOrWhite, contrastRatio, formatRatio, pickTextColor } from '../src/lib/contrast.ts';
 
 const steps = [0, 51, 85, 119, 153, 204, 255];
 const hex = (value: number) => value.toString(16).padStart(2, '0');
@@ -11,6 +11,12 @@ test('既知のコントラスト比と一致する', () => {
   assert.equal(contrastRatio('#ffffff', '#ffe08a').toFixed(2), '1.29');
   assert.equal(contrastRatio('#000000', '#ffe08a').toFixed(2), '16.28');
   assert.ok(contrastRatio('#ffffff', '#777777') < AA_NORMAL_TEXT);
+});
+
+test('基準未満の比を 4.50 と表示しない', () => {
+  assert.equal(formatRatio(4.4999), '4.49');
+  assert.equal(formatRatio(4.5), '4.50');
+  assert.equal(formatRatio(21), '21.00');
 });
 
 test('白か黒のどちらかは必ず AA を満たす', () => {

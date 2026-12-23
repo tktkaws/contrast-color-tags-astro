@@ -1,5 +1,5 @@
 ---
-import { AA_NORMAL_TEXT, contrastRatio } from '../lib/contrast';
+import { AA_NORMAL_TEXT, contrastRatio, formatRatio } from '../lib/contrast';
 
 interface Props {
   background: string;
@@ -37,7 +37,7 @@ const rows = candidates.map((candidate) => ({ ...candidate, ratio: contrastRatio
             <span class="invisible rounded bg-neutral-900 px-2 py-0.5 text-xs text-white group-data-adopted:visible">採用</span>
           </div>
           <p class="mt-auto font-mono text-3xl tabular-nums group-data-adopted:font-semibold sm:text-4xl">
-            <span data-ratio>{ratio.toFixed(2)}</span><span class="ml-1 text-xl font-normal text-neutral-600">:1</span>
+            <span data-ratio>{formatRatio(ratio)}</span><span class="ml-1 text-xl font-normal text-neutral-600">:1</span>
           </p>
           <p class="mt-1 text-sm text-neutral-700">
             AA（4.5:1 以上）：<span data-verdict class="font-semibold">{ratio >= AA_NORMAL_TEXT ? '適合' : '不適合'}</span>
