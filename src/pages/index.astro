@@ -1,10 +1,9 @@
 ---
-import BlackWhiteResult from '../components/BlackWhiteResult.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import ColorField from '../components/ColorField.astro';
 import Section from '../components/Section.astro';
 import TagNameField from '../components/TagNameField.astro';
-import TagPreview from '../components/TagPreview.astro';
+import ContrastResult from '../components/ContrastResult.astro';
 import Layout from '../layouts/Layout.astro';
 import { blackOrWhite } from '../lib/contrast';
 import contrastSource from '../lib/contrast.ts?raw';
@@ -14,6 +13,10 @@ import tagCss from '../styles/contrast-tag.css?raw';
 
 const background = '#ffe08a';
 const foreground = blackOrWhite(background);
+const candidates = [
+  { key: 'white', label: '白文字', color: '#ffffff' },
+  { key: 'black', label: '黒文字', color: '#000000' },
+];
 
 const basicHtml = `<span class="tag" style="--tag-bg: #ffe08a">レビュー中</span>`;
 const basicCss = `.tag {
@@ -31,8 +34,9 @@ const basicCss = `.tag {
       <ColorField id="background" label="背景色" value={background} />
     </div>
     <div class="min-w-0">
-      <TagPreview background={background} foreground={foreground} auto />
-      <BlackWhiteResult background={background} foreground={foreground} />
+      <ContrastResult background={background} candidates={candidates} adopted={foreground === '#ffffff' ? 'white' : 'black'} />
+      {/* contrast-color() が選んだ色を読み取るための要素。画面には出さない */}
+      <span id="probe" hidden class="contrast-tag" data-auto style={`--tag-bg:${background};--tag-fg:${foreground}`}></span>
       <p id="support" class="mt-3 text-sm text-neutral-700"></p>
     </div>
   </div>
@@ -58,9 +62,9 @@ const basicCss = `.tag {
 
     <Section title="3. 選ばれた色で 4.5:1 を満たすか確かめる">
       <p>
-        白と黒のどちらを返すかの計算方法は、仕様上ブラウザーに任されています。そのため、関数を使っただけで AA を満たすとは言い切れません。このデモでは、白文字と黒文字の比を両方計算し、実際に使われた文字色を読み取って「採用」と示しています。
+        白と黒のどちらを返すかの計算方法は、仕様上ブラウザーに任されています。そのため、関数を使っただけで AA を満たすとは言い切れません。このデモでは、白文字と黒文字の比を両方計算し、<code>contrast-color()</code> を指定した要素から実際の文字色を読み取って「採用」と示しています。
       </p>
-      <CodeBlock title="src/scripts/css-demo.ts" lang="ts" code={pickFunctions(demoSource, 'readTextColor', 'showRatios', 'update')} />
+      <CodeBlock title="src/scripts/css-demo.ts" lang="ts" code={pickFunctions(demoSource, 'readTextColor', 'update')} />
     </Section>
 
     <Section title="4. 使うときの注意">

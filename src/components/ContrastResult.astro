@@ -1,0 +1,49 @@
+---
+import { AA_NORMAL_TEXT, contrastRatio } from '../lib/contrast';
+
+interface Props {
+  background: string;
+  candidates: { key: string; label: string; color: string }[];
+  /** 採用された候補の key */
+  adopted: string;
+}
+const { background, candidates, adopted } = Astro.props;
+const rows = candidates.map((candidate) => ({ ...candidate, ratio: contrastRatio(candidate.color, background) }));
+---
+
+<section aria-labelledby="ratio-heading">
+  <h2 id="ratio-heading" class="mb-2 text-sm font-semibold">文字色ごとのタグと、背景色とのコントラスト比</h2>
+  <ul aria-live="polite" aria-atomic="true" class="grid grid-cols-2 gap-3">
+    {
+      rows.map(({ key, label, color, ratio }) => (
+        <li
+          data-candidate={key}
+          data-adopted={key === adopted ? '' : undefined}
+          class="group flex min-w-0 flex-col rounded-xl border-2 border-neutral-300 bg-white p-3 data-adopted:border-neutral-900 sm:p-4"
+        >
+          {/* 見た目の比較用。タグ名の入力のたびに読み上げられないよう隠す */}
+          <div aria-hidden="true" class="mb-3 grid min-h-20 min-w-0 place-items-center py-2">
+            <span
+              class="contrast-tag max-w-full rounded-md px-3.5 py-1.5 text-center font-semibold wrap-anywhere forced-color-adjust-none"
+              style={`--tag-bg:${background};--tag-fg:${color}`}
+            >
+              レビュー中
+            </span>
+          </div>
+          <div class="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <span data-swatch aria-hidden="true" class="size-5 rounded border border-neutral-500 forced-color-adjust-none" style={`background-color:${color}`} />
+            <span>{label}</span>
+            {/* 切り替わっても高さが変わらないよう、非採用側も場所を確保する */}
+            <span class="invisible rounded bg-neutral-900 px-2 py-0.5 text-xs text-white group-data-adopted:visible">採用</span>
+          </div>
+          <p class="mt-auto font-mono text-3xl tabular-nums group-data-adopted:font-semibold sm:text-4xl">
+            <span data-ratio>{ratio.toFixed(2)}</span><span class="ml-1 text-xl font-normal text-neutral-600">:1</span>
+          </p>
+          <p class="mt-1 text-sm text-neutral-700">
+            AA（4.5:1 以上）：<span data-verdict class="font-semibold">{ratio >= AA_NORMAL_TEXT ? '適合' : '不適合'}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

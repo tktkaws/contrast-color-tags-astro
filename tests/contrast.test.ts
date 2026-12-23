@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AA_NORMAL_TEXT, blackOrWhite, contrastRatio, ensureContrast } from '../src/lib/contrast.ts';
+import { AA_NORMAL_TEXT, blackOrWhite, contrastRatio, pickTextColor } from '../src/lib/contrast.ts';
 
 const steps = [0, 51, 85, 119, 153, 204, 255];
 const hex = (value: number) => value.toString(16).padStart(2, '0');
@@ -22,25 +22,21 @@ test('白か黒のどちらかは必ず AA を満たす', () => {
       }
 });
 
-test('どの希望色と背景色でも AA を満たし、満たす希望色は変えない', () => {
-  for (const background of grid)
-    for (const desired of grid) {
-      const result = ensureContrast(desired, background);
-      assert.match(result, /^#[0-9a-f]{6}$/);
-      assert.ok(contrastRatio(result, background) >= AA_NORMAL_TEXT, `${desired} / ${background} → ${result}`);
-      if (contrastRatio(desired, background) >= AA_NORMAL_TEXT) assert.equal(result, desired);
-    }
-});
-
-test('無彩色の調整結果は、基準を満たす灰色のうち希望色に最も近い', () => {
-  const grays = Array.from({ length: 256 }, (_, v) => v);
-  const gray = (v: number) => `#${hex(v).repeat(3)}`;
-  for (const background of grid.filter((_, i) => i % 7 === 0)) {
-    const passing = grays.filter((v) => contrastRatio(gray(v), background) >= AA_NORMAL_TEXT);
-    for (const v of grays) {
-      const result = parseInt(ensureContrast(gray(v), background).slice(1, 3), 16);
-      const best = Math.min(...passing.map((p) => Math.abs(p - v)));
-      assert.equal(Math.abs(result - v), best, `${gray(v)} / ${background}`);
-    }
-  }
+test('設定色が AA を満たせば比が高い方を、満たさなければ白か黒を選ぶ', () => {
+  const colors = grid.filter((_, i) => i % 5 === 0);
+  for (const background of colors)
+    for (const light of colors)
+      for (const dark of colors) {
+        const result = pickTextColor(light, dark, background);
+        const ratio = contrastRatio(result, background);
+        const best = Math.max(contrastRatio(light, background), contrastRatio(dark, background));
+        const message = `${light}, ${dark} / ${background} → ${result}`;
+        assert.ok(ratio >= AA_NORMAL_TEXT, message);
+        if (best >= AA_NORMAL_TEXT) {
+          assert.ok(result === light || result === dark, message);
+          assert.equal(ratio, best, message);
+        } else {
+          assert.equal(result, blackOrWhite(background), message);
+        }
+      }
 });

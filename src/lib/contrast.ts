@@ -26,64 +26,11 @@ export function blackOrWhite(background: string) {
     : '#000000';
 }
 
-function hexToHsl(hex: string) {
-  const [r, g, b] = hexToRgb(hex);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const range = max - min;
-  const lightness = (max + min) / 2;
-  if (range === 0) return { hue: 0, saturation: 0, lightness };
-
-  const saturation = range / (1 - Math.abs(2 * lightness - 1));
-  const sector =
-    max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
-  return { hue: sector * 60, saturation, lightness };
-}
-
-function hslToHex(hue: number, saturation: number, lightness: number) {
-  const amplitude = saturation * Math.min(lightness, 1 - lightness);
-  const channel = (offset: number) => {
-    const k = (offset + hue / 30) % 12;
-    const value = lightness - amplitude * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return Math.round(value * 255).toString(16).padStart(2, '0');
-  };
-  return `#${channel(0)}${channel(8)}${channel(4)}`;
-}
-
-/** 希望色が基準に届かなければ、色相と彩度を保ったまま明度だけを動かす */
-export function ensureContrast(desired: string, background: string, target = AA_NORMAL_TEXT) {
-  if (contrastRatio(desired, background) >= target) return desired;
-
-  const { hue, saturation, lightness } = hexToHsl(desired);
-
-  // end は 0（黒）か 1（白）。基準を満たす範囲で、希望色に最も近い明度を探す
-  const search = (end: 0 | 1) => {
-    const endColor = hslToHex(hue, saturation, end);
-    if (contrastRatio(endColor, background) < target) return null;
-
-    const backgroundLuminance = relativeLuminance(background);
-    let failing = lightness;
-    let passing: number = end;
-    let color = endColor;
-    for (let i = 0; i < 16; i++) {
-      const middle = (failing + passing) / 2;
-      const candidate = hslToHex(hue, saturation, middle);
-      const luminance = relativeLuminance(candidate);
-      const isBeyond = end === 1 ? luminance > backgroundLuminance : luminance < backgroundLuminance;
-      if (isBeyond && contrastRatio(candidate, background) >= target) {
-        passing = middle;
-        color = candidate;
-      } else {
-        failing = middle;
-      }
-    }
-    return { color, distance: Math.abs(passing - lightness) };
-  };
-
-  const [nearest] = [search(0), search(1)]
-    .filter((result) => result !== null)
-    .sort((a, b) => a.distance - b.distance);
-
-  // target が 4.5 なら黒か白が必ず基準を満たすので、候補がなくなることはない
-  return nearest?.color ?? blackOrWhite(background);
+/** 明暗 2 色のうち比が高い方。基準に届かなければ白か黒 */
+export function pickTextColor(light: string, dark: string, background: string) {
+  const preferred =
+    contrastRatio(light, background) >= contrastRatio(dark, background) ? light : dark;
+  return contrastRatio(preferred, background) >= AA_NORMAL_TEXT
+    ? preferred
+    : blackOrWhite(background);
 }

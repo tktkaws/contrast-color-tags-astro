@@ -1,4 +1,4 @@
-import { AA_NORMAL_TEXT } from '../lib/contrast';
+import { AA_NORMAL_TEXT, contrastRatio } from '../lib/contrast';
 
 export function byId<T extends HTMLElement>(id: string) {
   const element = document.getElementById(id);
@@ -52,9 +52,15 @@ export function bindTagName() {
   update();
 }
 
-export function showResult(ratio: number, color: string) {
-  byId('ratio').textContent = ratio.toFixed(2);
-  byId('text-color').textContent = color.toUpperCase();
-  byId('text-color-swatch').style.backgroundColor = color;
-  byId('verdict').textContent = ratio >= AA_NORMAL_TEXT ? '適合' : '不適合';
+/** 候補の文字色 1 つ分のタグ・比・判定を表示し、採用されていれば印を付ける */
+export function showRatio(key: string, color: string, background: string, adopted: boolean) {
+  const card = document.querySelector<HTMLElement>(`[data-candidate="${key}"]`)!;
+  const ratio = contrastRatio(color, background);
+  card.toggleAttribute('data-adopted', adopted);
+  const tag = card.querySelector<HTMLElement>('.contrast-tag')!;
+  tag.style.setProperty('--tag-bg', background);
+  tag.style.setProperty('--tag-fg', color);
+  card.querySelector<HTMLElement>('[data-swatch]')!.style.backgroundColor = color;
+  card.querySelector('[data-ratio]')!.textContent = ratio.toFixed(2);
+  card.querySelector('[data-verdict]')!.textContent = ratio >= AA_NORMAL_TEXT ? '適合' : '不適合';
 }
