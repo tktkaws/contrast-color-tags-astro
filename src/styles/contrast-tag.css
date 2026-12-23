@@ -1,0 +1,10 @@
+.contrast-tag {
+  background-color: var(--tag-bg);
+  color: var(--tag-fg);
+}
+
+@supports (color: contrast-color(white)) {
+  .contrast-tag[data-auto] {
+    color: contrast-color(var(--tag-bg));
+  }
+}

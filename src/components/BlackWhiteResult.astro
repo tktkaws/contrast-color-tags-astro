@@ -1,0 +1,42 @@
+---
+import { AA_NORMAL_TEXT, contrastRatio } from '../lib/contrast';
+
+interface Props {
+  background: string;
+  /** 採用された文字色（白か黒） */
+  foreground: string;
+}
+const { background, foreground } = Astro.props;
+const candidates = [
+  { label: '白文字', color: '#ffffff' },
+  { label: '黒文字', color: '#000000' },
+].map((candidate) => ({ ...candidate, ratio: contrastRatio(candidate.color, background) }));
+---
+
+<section aria-labelledby="ratio-heading" class="mt-6">
+  <h2 id="ratio-heading" class="mb-2 text-sm font-semibold">背景色とのコントラスト比</h2>
+  <ul aria-live="polite" aria-atomic="true" class="grid grid-cols-2 gap-3">
+    {
+      candidates.map(({ label, color, ratio }) => (
+        <li
+          data-candidate={color}
+          data-adopted={color === foreground ? '' : undefined}
+          class="group min-w-0 rounded-xl border-2 border-neutral-300 p-3 data-adopted:border-neutral-900 sm:p-4"
+        >
+          <div class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <span aria-hidden="true" class="size-5 rounded border border-neutral-500 forced-color-adjust-none" style={`background-color:${color}`} />
+            <span>{label}</span>
+            {/* 切り替わっても高さが変わらないよう、非採用側も場所を確保する */}
+            <span class="invisible rounded bg-neutral-900 px-2 py-0.5 text-xs text-white group-data-adopted:visible">採用</span>
+          </div>
+          <p class="mt-2 font-mono text-3xl tabular-nums group-data-adopted:font-semibold sm:text-4xl">
+            <span data-ratio>{ratio.toFixed(2)}</span><span class="ml-1 text-xl font-normal text-neutral-600">:1</span>
+          </p>
+          <p class="mt-1 text-sm text-neutral-700">
+            AA（4.5:1 以上）：<span data-verdict class="font-semibold">{ratio >= AA_NORMAL_TEXT ? '適合' : '不適合'}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,84 @@
+---
+import CodeBlock from '../components/CodeBlock.astro';
+import ColorField from '../components/ColorField.astro';
+import Result from '../components/Result.astro';
+import Section from '../components/Section.astro';
+import TagNameField from '../components/TagNameField.astro';
+import TagPreview from '../components/TagPreview.astro';
+import Layout from '../layouts/Layout.astro';
+import { ensureContrast } from '../lib/contrast';
+import contrastSource from '../lib/contrast.ts?raw';
+import { pickFunctions } from '../lib/snippet';
+import demoSource from '../scripts/js-demo.ts?raw';
+
+const background = '#ffe08a';
+const desired = '#c2410c';
+const foreground = ensureContrast(desired, background);
+---
+
+<Layout title="相対輝度から文字色を決めるタグ" description="JavaScript で相対輝度を計算し、好きな文字色を WCAG 2.2 AA を満たすように調整するタグのデモです。">
+  <h1 class="text-xl font-bold sm:text-2xl">相対輝度を計算して、好きな文字色を使う</h1>
+
+  <div class="mt-6 grid items-start gap-8 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-10">
+    <div class="grid gap-5">
+      <TagNameField />
+      <ColorField id="background" label="背景色" value={background} />
+      <ColorField id="desired" label="希望の文字色" value={desired} />
+    </div>
+    <div class="min-w-0">
+      <TagPreview background={background} foreground={foreground} />
+      <Result background={background} foreground={foreground} />
+      <p id="adjustment" class="mt-3 text-sm text-neutral-700"></p>
+    </div>
+  </div>
+
+  <article class="mt-14 max-w-3xl space-y-10 leading-relaxed">
+    <h2 class="text-xl font-bold sm:text-2xl">解説</h2>
+
+    <Section title="1. 色を相対輝度に変換する">
+      <p>
+        相対輝度は、色の明るさを黒 0、白 1 で表した値です。RGB の各成分を光の量に比例する値へ直し、赤・緑・青の重みを掛けて足します。人の目は緑を明るく感じやすいため、緑の重みが最も大きくなっています。
+      </p>
+      <CodeBlock title="src/lib/contrast.ts" lang="ts" code={pickFunctions(contrastSource, 'hexToRgb', 'relativeLuminance')} />
+    </Section>
+
+    <Section title="2. 2 色のコントラスト比を求める">
+      <p>
+        明るい方と暗い方の相対輝度にそれぞれ 0.05 を足し、明るい方を暗い方で割ります。通常サイズの文字なら、4.5 以上で AA を満たします。判定には丸める前の値を使います。
+      </p>
+      <CodeBlock title="src/lib/contrast.ts" lang="ts" code={pickFunctions(contrastSource, 'contrastRatio')} />
+    </Section>
+
+    <Section title="3. 足りないときだけ明度を動かす">
+      <p>
+        希望色が 4.5:1 以上なら、そのまま使います。届かなければ、HSL の色相と彩度を保ったまま明度を黒側と白側へ動かし、基準を満たす色のうち明度の変化が小さい方を選びます。
+      </p>
+      <CodeBlock title="src/lib/contrast.ts" lang="ts" code={pickFunctions(contrastSource, 'ensureContrast')} />
+      <p>
+        明度を上げると RGB の各成分は増えるか同じ値にとどまるので、基準を満たす境目は二分探索で見つかります。HEX と HSL の変換は次のとおりです。
+      </p>
+      <CodeBlock title="src/lib/contrast.ts" lang="ts" code={pickFunctions(contrastSource, 'hexToHsl', 'hslToHex')} />
+    </Section>
+
+    <Section title="4. どの背景色でも必ず見つかる理由">
+      <p>
+        明度を動かし切ると、黒か白になります。背景色の相対輝度を L とすると、黒文字との比は (L + 0.05) ÷ 0.05、白文字との比は 1.05 ÷ (L + 0.05) です。2 つを掛けると必ず 21 なので、高い方は √21（約 4.58）を下回りません。4.5:1 を満たす色が必ず残ります。
+      </p>
+      <p>
+        ただし、中間の明るさの背景では、希望色がほぼ白か黒になることがあります。AAA の 7:1 を目標にすると、白でも黒でも届かない背景色があります。
+      </p>
+    </Section>
+
+    <Section title="5. 計算した色をタグに適用する">
+      <p>背景色か希望色が変わるたびに計算し直し、カスタムプロパティでタグに渡します。</p>
+      <CodeBlock title="src/scripts/js-demo.ts" lang="ts" code={pickFunctions(demoSource, 'update')} />
+      <p class="text-sm">
+        参考：<a class="underline underline-offset-4" href="https://www.w3.org/TR/WCAG22/#dfn-relative-luminance">WCAG 2.2「相対輝度」</a>、<a class="underline underline-offset-4" href="https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio">「コントラスト比」</a>、<a class="underline underline-offset-4" href="https://www.w3.org/TR/WCAG22/#contrast-minimum">達成基準 1.4.3</a>
+      </p>
+    </Section>
+  </article>
+</Layout>
+
+<script>
+  import '../scripts/js-demo';
+</script>

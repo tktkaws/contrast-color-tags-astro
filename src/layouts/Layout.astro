@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const pages = [
+  { href: '/', label: 'contrast-color()' },
+  { href: '/luminance', label: 'JavaScript（相対輝度）' },
+];
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-stone-50 font-sans text-neutral-900 antialiased">
+    <div class="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+      <header>
+        <p class="text-2xl font-bold sm:text-3xl">読める文字色を選ぶタグ</p>
+        <p class="mt-2 text-neutral-700">どの背景色でも、WCAG 2.2 AA（4.5:1 以上）を満たす文字色にします。</p>
+        <nav aria-label="文字色の決め方" class="mt-6 flex flex-wrap gap-2">
+          {
+            pages.map(({ href, label }) => (
+              <a
+                href={href}
+                aria-current={path === href ? 'page' : undefined}
+                class="rounded-lg border border-neutral-500 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:border-neutral-900 aria-[current=page]:bg-neutral-900 aria-[current=page]:text-white"
+              >
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+      <main class="mt-10"><slot /></main>
+    </div>
+  </body>
+</html>
